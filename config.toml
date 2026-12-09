@@ -1,0 +1,51 @@
+# job-radar configuration. Everything tunable lives here.
+
+[sources]
+simplify = true            # SimplifyJobs New-Grad-Positions feed (covers Workday/iCIMS too)
+ats_boards = true          # poll Greenhouse / Lever / Ashby boards directly
+discover_from_simplify = true   # auto-build the company list from Simplify's ATS links
+extra_companies_file = "companies.toml"  # your hand-picked companies (added to discovered ones)
+simplify_categories = ["Software", "Software Engineering", "AI/ML/Data"]
+max_workers = 16
+
+[filters]
+# Case-insensitive regexes matched against the job title.
+title_include = [
+  'software', '\bswe\b', 'backend', 'back[- ]end', 'full[- ]?stack', 'platform engineer',
+  'infrastructure engineer', 'machine learning engineer', '\bml engineer', 'ai engineer',
+  'applied ai', 'robotics software', 'robotics engineer', 'autonomy', 'data engineer', 'developer', 'new grad', 'early career', 'university grad',
+]
+title_exclude = [
+  '\bsenior\b', '\bsr\.?\b', '\bstaff\b', '\bprincipal\b', '\blead\b', '\bmanager\b',
+  '\bdirector\b', '\bhead of\b', '\bintern(ship)?\b', '\bco-?op\b', '\barchitect\b',
+  '\b(ii|iii|iv)\b', '\b[2-5]\b', '\bvp\b', 'phd',
+  'sales', 'support engineer', 'solutions engineer', 'field engineer', 'test technician',
+]
+max_years_experience = 2    # drop postings whose minimum required YoE is above this
+locations = "us"            # "us" = US + remote-US only; "any" = no location filter
+max_age_days = 21           # ignore postings older than this (when a date is known)
+# Postings mentioning these get a warning flag in alerts (not dropped).
+flag_patterns = [
+  'security clearance', 'u\.s\. citizen', 'us citizen', 'citizenship is required',
+  'unable to sponsor', 'not able to sponsor', 'will not sponsor', 'no sponsorship',
+  'itar', 'u\.s\. person',
+]
+# Postings mentioning these are dropped entirely. Leave empty unless they are hard blockers for you.
+drop_patterns = []
+
+[scoring]
+enabled = true                  # needs ANTHROPIC_API_KEY; falls back to keyword scoring without it
+model = "claude-haiku-5-5"      # cheap + fast; switch to claude-sonnet-5-5 for sharper judgment
+min_score_to_alert = 65         # 0-100
+resume_file = "profile/resume.md"
+preferences_file = "profile/preferences.md"
+
+[tailoring]
+auto_tailor_min_score = 80      # auto-draft tailored bullets + outreach for jobs at/above this (0 = off)
+model = "claude-sonnet-5-5"
+schools = []   # your schools, for LinkedIn alumni search links in tailored drafts
+
+[notify]
+max_alerts_per_run = 25
+first_run_alert_window_days = 14  # first run: postings older than this are recorded but never alerted.
+                                  # Backlog drains highest-score-first, max_alerts_per_run at a time.

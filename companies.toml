@@ -1,0 +1,19 @@
+# Hand-picked companies to always poll, on top of the ones auto-discovered from SimplifyJobs.
+# Find the slug in the company's careers URL:
+#   job-boards.greenhouse.io/<slug>   jobs.lever.co/<slug>   jobs.ashbyhq.com/<slug>
+# Unknown or wrong slugs are skipped and listed in the run summary.
+
+greenhouse = [
+  "stripe", "databricks", "anthropic", "figma", "airbnb", "robinhood", "discord", "dropbox",
+  "cloudflare", "datadog", "brex", "coinbase", "instacart", "lyft", "pinterest", "reddit",
+  "samsara", "scaleai", "twitch", "affirm", "gusto", "asana", "duolingo", "flexport",
+  "verkada", "nuro", "anduril", "andurilindustries", "spacex", "relativity",
+]
+lever = [
+  "palantir", "plaid", "zoox", "shieldai", "spotify", "mistral",
+]
+ashby = [
+  "openai", "linear", "ramp", "notion", "replit", "vercel", "supabase", "perplexity",
+  "cohere", "modal", "retool", "posthog", "cursor", "cerebras", "crusoe", "snowflake",
+  "deepgram", "harvey", "sierra", "elevenlabs", "runway", "baseten", "hebbia", "decagon",
+]
