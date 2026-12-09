@@ -4,6 +4,10 @@
   pip install playwright                      # uses your installed Chrome; no browser download
   python -m jobradar.autofill --setup         # once: install Simplify Copilot + sign in, then close
   python -m jobradar.autofill --min 75 --n 8  # daily
+
+If Simplify keeps logging you out (session cookies), keep one Chrome open and attach to it:
+  open -na "Google Chrome" --args --user-data-dir="$HOME/.jobradar-chrome" --remote-debugging-port=9222
+  python -m jobradar.autofill --attach --n 8
 """
 import argparse
 import csv
@@ -32,7 +36,9 @@ def application_url(url):
     return url
 
 
-def launch(p):
+def launch(p, attach=False):
+    if attach:  # reuse a Chrome you opened with --remote-debugging-port=9222 (keeps logins alive)
+        return p.chromium.connect_over_cdp("http://localhost:9222").contexts[0]
     return p.chromium.launch_persistent_context(
         str(PROFILE), channel="chrome", headless=False, no_viewport=True,
         # Playwright disables extensions by default; keep Simplify enabled.
@@ -106,10 +112,12 @@ def main():
     ap.add_argument("--setup", action="store_true")
     ap.add_argument("--min", type=int, default=75)
     ap.add_argument("--n", type=int, default=8)
+    ap.add_argument("--attach", action="store_true",
+                    help="use the Chrome already open on port 9222 instead of launching one")
     a = ap.parse_args()
 
     with sync_playwright() as p:
-        ctx = launch(p)
+        ctx = launch(p, a.attach)
         if a.setup:
             page = ctx.pages[0] if ctx.pages else ctx.new_page()
             page.goto(SIMPLIFY_STORE)
@@ -120,7 +128,8 @@ def main():
         jobs = pick_jobs(a.min, a.n)
         if not jobs:
             print("nothing unapplied at that score")
-            ctx.close()
+            if not a.attach:
+                ctx.close()
             return
         for i, j in enumerate(jobs):
             page = ctx.pages[0] if i == 0 and ctx.pages else ctx.new_page()
@@ -134,7 +143,9 @@ def main():
         ctx.pages[0].bring_to_front()
         print("\nReview each tab, answer the custom questions, submit, then:"
               "\n  python -m jobradar mark <key> applied"
-              "\nClose the browser window when done.")
+              + ("" if a.attach else "\nClose the browser window when done."))
+        if a.attach:
+            return  # leave your browser and tabs open; the script just disconnects
         wait_until_closed(ctx)
 
 
